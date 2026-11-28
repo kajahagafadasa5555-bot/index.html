@@ -1,297 +1,566 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СИСТЕМА</title>
-    <style>
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #000;
-            overflow: hidden;
-            font-family: 'Courier New', Courier, monospace;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>СИСТЕМА</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: #000; overflow: hidden;
+    font-family: 'Courier New', Courier, monospace;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+    cursor: none;
+  }
 
-        /* Экран для Telegram */
-        #tg-warning {
-            display: none;
-            color: #f00;
-            text-align: center;
-            padding: 20px;
-            font-size: 20px;
-            margin-top: 50px;
-        }
+  #tg-warning {
+    display: none;
+    position: absolute; inset: 0;
+    z-index: 40;
+    background: #000;
+    color: #f00;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+    font-size: 20px;
+    line-height: 1.6;
+    cursor: auto;
+  }
+  #tg-warning .big { font-size: 34px; font-weight: bold; display: block; margin-bottom: 20px; }
+  #tg-warning .hint { color: #0f0; margin-top: 26px; display: block; }
 
-        #start-screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #000;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 10;
-        }
+  #start-screen {
+    position: absolute; inset: 0;
+    background: #000;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    gap: 28px; z-index: 10;
+  }
+  #start-btn {
+    padding: 20px 40px;
+    font-size: 24px; font-weight: bold;
+    color: #0f0; background: transparent;
+    border: 2px solid #0f0; border-radius: 10px;
+    cursor: none;
+    box-shadow: 0 0 15px #0f0;
+    text-shadow: 0 0 10px #0f0;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 10px #0f0; }
+    50%  { box-shadow: 0 0 30px #0f0, inset 0 0 10px #0f0; }
+    100% { box-shadow: 0 0 10px #0f0; }
+  }
 
-        #start-btn {
-            padding: 20px 40px;
-            font-size: 24px;
-            font-weight: bold;
-            color: #0f0;
-            background-color: transparent;
-            border: 2px solid #0f0;
-            border-radius: 10px;
-            cursor: pointer;
-            box-shadow: 0 0 15px #0f0;
-            text-shadow: 0 0 10px #0f0;
-            transition: 0.3s;
-            text-transform: uppercase;
-            animation: pulse 2s infinite;
-        }
+  #cats-bg {
+    position: absolute; inset: 0;
+    z-index: 1; overflow: hidden;
+    pointer-events: none; display: none;
+  }
+  .cat {
+    position: absolute;
+    font-size: 42px;
+    will-change: transform;
+    animation: floatUp linear infinite;
+    filter: drop-shadow(0 0 6px rgba(255,105,180,0.6));
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+    10%  { opacity: 0.85; }
+    90%  { opacity: 0.85; }
+    100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+  }
 
-        @keyframes pulse {
-            0% { box-shadow: 0 0 10px #0f0; }
-            50% { box-shadow: 0 0 30px #0f0, inset 0 0 10px #0f0; }
-            100% { box-shadow: 0 0 10px #0f0; }
-        }
+  #content {
+    position: absolute; inset: 0;
+    z-index: 2;
+    padding: 20px;
+    box-sizing: border-box;
+    font-size: 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: none;
+  }
+  #text {
+    white-space: pre-wrap;
+    line-height: 1.5;
+    font-weight: bold;
+    text-shadow: 0 0 8px currentColor;
+    animation: rainbow 3s linear infinite;
+  }
+  @keyframes rainbow {
+    0%   { color: #ff0000; }
+    16%  { color: #ff8800; }
+    33%  { color: #ffee00; }
+    50%  { color: #00ff44; }
+    66%  { color: #00bbff; }
+    83%  { color: #aa44ff; }
+    100% { color: #ff0000; }
+  }
 
-        #matrix {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            opacity: 0.3;
-            display: none;
-        }
+  #timer {
+    font-size: 90px;
+    text-align: center;
+    color: #f00;
+    font-weight: bold;
+    margin-top: 20px;
+    text-shadow: 0 0 24px #f00;
+    display: none;
+  }
+  .blink { animation: blink-anim 0.5s step-end infinite; }
+  @keyframes blink-anim { 50% { opacity: 0; } }
 
-        #content {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            color: #0f0;
-            padding: 20px;
-            box-sizing: border-box;
-            font-size: 18px;
-            overflow-y: auto;
-            display: none;
-        }
+  #joke-btn {
+    display: none;
+    margin: 24px auto;
+    padding: 16px 30px;
+    background: #f00;
+    color: #fff;
+    font-size: 20px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: none;
+    width: 85%;
+    text-align: center;
+    box-shadow: 0 0 18px #f00;
+    animation: pulseRed 1.4s infinite;
+  }
+  @keyframes pulseRed {
+    0%   { box-shadow: 0 0 10px #f00; }
+    50%  { box-shadow: 0 0 30px #f00; }
+    100% { box-shadow: 0 0 10px #f00; }
+  }
 
-        #text {
-            white-space: pre-wrap;
-            line-height: 1.4;
-        }
+  /* ===== Модалка ===== */
+  #leave-modal {
+    display: none;
+    position: absolute; inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.88);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  #leave-modal.show { display: flex; }
+  .modal-box {
+    position: relative;
+    background: #111;
+    border: 2px solid #f00;
+    border-radius: 14px;
+    padding: 28px 22px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+    min-height: 280px;
+  }
+  .modal-box .modal-emoji { font-size: 54px; display: block; margin-bottom: 14px; }
+  .modal-box h2 {
+    color: #f00;
+    font-size: 22px;
+    margin: 0 0 16px;
+    line-height: 1.4;
+    text-shadow: 0 0 10px #f00;
+  }
+  .modal-box p {
+    color: #ddd;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+  }
+  .modal-box p .name { color: #0f0; font-weight: bold; }
+  .modal-actions {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 120px;
+  }
+  .modal-btn {
+    padding: 16px;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    cursor: none;
+    font-family: inherit;
+  }
+  #stay-btn {
+    background: #0f0;
+    color: #000;
+    box-shadow: 0 0 18px #0f0;
+    animation: pulseGreen 1.6s infinite;
+    position: relative;
+    z-index: 2;
+  }
+  @keyframes pulseGreen {
+    0%   { box-shadow: 0 0 10px #0f0; }
+    50%  { box-shadow: 0 0 30px #0f0; }
+    100% { box-shadow: 0 0 10px #0f0; }
+  }
+  /* Убегающая кнопка — position absolute, ездит по модалке */
+  #leave-btn {
+    background: transparent;
+    color: #888;
+    border: 1px solid #444;
+    font-size: 15px;
+    position: absolute;
+    transition: left 0.15s ease-out, top 0.15s ease-out;
+    z-index: 3;
+    white-space: nowrap;
+  }
 
-        #timer {
-            font-size: 80px;
-            text-align: center;
-            color: #f00;
-            font-weight: bold;
-            margin-top: 20px;
-            text-shadow: 0 0 20px #f00;
-            display: none;
-        }
-
-        #joke-btn {
-            display: none;
-            margin: 20px auto;
-            padding: 15px 30px;
-            background-color: #f00;
-            color: #fff;
-            font-size: 20px;
-            font-weight: bold;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 80%;
-            text-align: center;
-            box-shadow: 0 0 15px #f00;
-        }
-
-        .blink {
-            animation: blink-anim 0.5s step-end infinite;
-        }
-
-        @keyframes blink-anim {
-            50% { opacity: 0; }
-        }
-    </style>
+  /* ===== Курсор-котик ===== */
+  #cat-cursor {
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 60;
+    pointer-events: none;
+    font-size: 34px;
+    will-change: transform;
+    filter: drop-shadow(0 0 6px rgba(255,105,180,0.8));
+    display: none;
+    transition: transform 0.05s linear;
+  }
+  .paw-print {
+    position: fixed;
+    z-index: 55;
+    pointer-events: none;
+    font-size: 16px;
+    opacity: 0.85;
+    animation: pawFade 1.2s ease-out forwards;
+  }
+  @keyframes pawFade {
+    0%   { opacity: 0.85; transform: scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: scale(0.4) rotate(40deg); }
+  }
+</style>
 </head>
 <body>
 
-    <!-- Плашка для Telegram -->
-    <div id="tg-warning">
-        ⚠️ ВНИМАНИЕ!<br><br>
-        Эта ссылка работает только в браузере (Chrome или Safari).<br><br>
-        Нажмите на три точки вверху и выберите «Открыть в браузере» (Open in Browser), чтобы увидеть систему.
+<div id="tg-warning">
+  <span class="big">⚠️ СИСТЕМА ЗАБЛОКИРОВАНА ⚠️</span>
+  Эта страница открыта во встроенном браузере мессенджера.<br><br>
+  Мессенджер не даёт системе работать корректно.<br><br>
+  Откройте ссылку в настоящем браузере:
+  <span class="hint">
+    Нажмите ⋮ (три точки) сверху →<br>
+    «Открыть в браузере» / «Open in Browser»
+  </span>
+</div>
+
+<div id="start-screen">
+  <button id="start-btn">ОТКРЫТЬ СИСТЕМУ</button>
+</div>
+
+<div id="cats-bg"></div>
+
+<div id="content">
+  <div id="text"></div>
+  <div id="timer"></div>
+  <button id="joke-btn">ЗАКРЫТЬ СТРАНИЦУ</button>
+</div>
+
+<div id="leave-modal">
+  <div class="modal-box">
+    <span class="modal-emoji">😿</span>
+    <h2>Вы правда хотите бросить Валентину Викторовну?</h2>
+    <p>
+      У неё скоро операция. Она так надеялась на вашу поддержку.
+      Неужели вы уйдёте вот так, <span class="name">молча</span>?
+    </p>
+    <div class="modal-actions" id="modal-actions">
+      <button id="stay-btn" class="modal-btn">НЕТ, Я ОСТАНУСЬ 💚</button>
+      <button id="leave-btn" class="modal-btn">всё равно уйти (мне стыдно)</button>
     </div>
+  </div>
+</div>
 
-    <div id="start-screen">
-        <button id="start-btn">ОТКРЫТЬ СИСТЕМУ</button>
-    </div>
+<div id="cat-cursor">🐱</div>
 
-    <canvas id="matrix"></canvas>
+<script>
+(function () {
+  'use strict';
 
-    <div id="content">
-        <div id="text"></div>
-        <div id="timer"></div>
-        <button id="joke-btn">ЗАКРЫТЬ СТРАНИЦУ</button>
-    </div>
+  var ua = navigator.userAgent || navigator.vendor || '';
+  var inApp = /Telegram|VK|Instagram|FBAN|FBAV|OKApp|Snapchat/i.test(ua);
 
-    <script>
-        // ==========================================
-        // ПРОВЕРКА НА TELEGRAM / ВСТРОЕННЫЙ БРАУЗЕР
-        // ==========================================
-        const ua = navigator.userAgent || navigator.vendor || window.opera;
-        
-        // Если открыто в Telegram, VK или Instagram — показываем предупреждение
-        if (ua.indexOf("Telegram") > -1 || ua.indexOf("VK") > -1 || ua.indexOf("Instagram") > -1) {
-            document.getElementById("tg-warning").style.display = "block";
-            document.getElementById("start-screen").style.display = "none";
-        } else {
-            // Если в обычном браузере — показываем кнопку старта
-            document.getElementById("start-screen").style.display = "flex";
+  var tgWarning   = document.getElementById('tg-warning');
+  var startScreen = document.getElementById('start-screen');
+  var startBtn    = document.getElementById('start-btn');
+  var catsBg      = document.getElementById('cats-bg');
+  var contentDiv  = document.getElementById('content');
+  var textElement = document.getElementById('text');
+  var timerElement= document.getElementById('timer');
+  var jokeBtn     = document.getElementById('joke-btn');
+  var leaveModal  = document.getElementById('leave-modal');
+  var stayBtn     = document.getElementById('stay-btn');
+  var leaveBtn    = document.getElementById('leave-btn');
+  var modalActions= document.getElementById('modal-actions');
+  var catCursor   = document.getElementById('cat-cursor');
 
-            const canvas = document.getElementById('matrix');
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+  var catEmojis = ['🐱','🐈','😺','😸','😹','😻','😼','😽','🙀','😿','😾','🐾','🐟','🧶','😈','💀','👾','🤡','🌈','🍕'];
+  var pawEmojis = ['🐾','🐾','🐾','👣','✨'];
+  var cursorCats = ['🐱','😺','😸','😻','😼','🙀'];
+  var currentCatIdx = 0;
 
-            const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-            const alphabet = katakana.split('');
-            const fontSize = 16;
-            const columns = canvas.width / fontSize;
-            const drops = [];
-            for (let x = 0; x < columns; x++) drops[x] = 1;
+  function spawnCats() {
+    catsBg.innerHTML = '';
+    for (var i = 0; i < 22; i++) {
+      var cat = document.createElement('div');
+      cat.className = 'cat';
+      cat.textContent = catEmojis[Math.floor(Math.random() * catEmojis.length)];
+      cat.style.left = (Math.random() * 95) + 'vw';
+      cat.style.fontSize = (24 + Math.random() * 34) + 'px';
+      cat.style.animationDuration = (7 + Math.random() * 10) + 's';
+      cat.style.animationDelay = (-Math.random() * 12) + 's';
+      catsBg.appendChild(cat);
+    }
+  }
 
-            function drawMatrix() {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#0F0';
-                ctx.font = fontSize + 'px monospace';
-                for (let i = 0; i < drops.length; i++) {
-                    const text = alphabet[Math.floor(Math.random() * alphabet.length)];
-                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                    drops[i]++;
-                }
-            }
-            setInterval(drawMatrix, 33);
+  /* ===== Курсор-котик ===== */
+  var lastPawTime = 0, lastPawX = 0, lastPawY = 0;
 
-            const lines = [
-                "ВАС ВЗЛОМАЛИ!",
-                "",
-                "Вот так легко вас взломать.",
-                "Нужно всегда проверять ссылки перед заходом.",
-                "Даже если вы знаете человека, вдруг его уже взломали,",
-                "и от его имени рассылают вирусы?",
-                "",
-                "Так легко вы можете лишиться аккаунтов, денег и личных данных.",
-                "А потом остаётся только плакать и восстанавливать всё.",
-                "",
-                "Это было предупреждение. Будьте осторожны.",
-                "",
-                "А теперь можете выйти и поддержать Валентину Викторовну.",
-                "У неё скоро операция, пожелаем ей здоровья и скорейшего восстановления!"
-            ];
+  function moveCatCursor(x, y) {
+    catCursor.style.transform = 'translate(' + (x - 17) + 'px,' + (y - 17) + 'px)';
+  }
 
-            let lineIndex = 0;
-            let charIndex = 0;
-            const textElement = document.getElementById("text");
-            const timerElement = document.getElementById("timer");
-            const jokeBtn = document.getElementById("joke-btn");
-            const contentDiv = document.getElementById("content");
+  function dropPaw(x, y) {
+    var now = Date.now();
+    var dist = Math.hypot(x - lastPawX, y - lastPawY);
+    if (now - lastPawTime < 90 || dist < 40) return;
+    lastPawTime = now; lastPawX = x; lastPawY = y;
+    var paw = document.createElement('div');
+    paw.className = 'paw-print';
+    paw.textContent = pawEmojis[Math.floor(Math.random() * pawEmojis.length)];
+    paw.style.left = (x - 8) + 'px';
+    paw.style.top  = (y - 8) + 'px';
+    document.body.appendChild(paw);
+    setTimeout(function () { paw.remove(); }, 1200);
+  }
 
-            history.pushState(null, null, location.href);
-            window.onpopstate = function () { history.go(1); };
-            window.onbeforeunload = function() { return "Вы уверены, что хотите уйти?"; };
-            document.addEventListener('contextmenu', event => event.preventDefault());
+  function handlePointerMove(x, y) {
+    moveCatCursor(x, y);
+    dropPaw(x, y);
+    if (leaveModal.classList.contains('show')) dodgeLeaveBtn(x, y);
+  }
 
-            function typeWriter() {
-                if (lineIndex < lines.length) {
-                    if (charIndex < lines[lineIndex].length) {
-                        textElement.innerHTML += lines[lineIndex].charAt(charIndex);
-                        charIndex++;
-                        setTimeout(typeWriter, 30);
-                    } else {
-                        textElement.innerHTML += "<br>";
-                        lineIndex++;
-                        charIndex = 0;
-                        setTimeout(typeWriter, 300);
-                    }
-                } else {
-                    startCountdown();
-                }
-            }
+  document.addEventListener('mousemove', function (e) {
+    handlePointerMove(e.clientX, e.clientY);
+  }, { passive: true });
 
-            function startCountdown() {
-                let timeLeft = 10;
-                timerElement.style.display = 'block';
-                timerElement.innerHTML = timeLeft;
-                
-                const countdown = setInterval(() => {
-                    timeLeft--;
-                    timerElement.innerHTML = timeLeft;
-                    timerElement.classList.add('blink');
-                    setTimeout(() => timerElement.classList.remove('blink'), 200);
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches[0];
+    if (t) handlePointerMove(t.clientX, t.clientY);
+  }, { passive: true });
 
-                    if (timeLeft <= 0) {
-                        clearInterval(countdown);
-                        timerElement.style.display = 'none';
-                        
-                        textElement.innerHTML += "<br><br><span style='color:#f00; font-weight:bold;'>ВРЕМЯ ВЫШЛО. ФАЙЛЫ ЗАШИФРОВАНЫ.</span><br><br>";
-                        textElement.innerHTML += "<span style='color:#0f0;'>Чтобы разблокировать телефон, нажмите кнопку ниже:</span><br><br>";
-                        
-                        jokeBtn.style.display = 'block';
-                        
-                        setTimeout(() => {
-                            textElement.innerHTML += "<br><br>--------------------------------------------------<br>";
-                            textElement.innerHTML += "<span style='color:#0f0; font-weight:bold;'>НЕ СПОЙЛЕРИТЕ ДРУГИМ!</span><br>";
-                            textElement.innerHTML += "<span style='color:#0f0;'>Не рассказывайте, что тут написано, пусть они сами проверят.</span><br>";
-                            textElement.innerHTML += "<span style='color:#0f0;'>А в чат напишите вашу оценку этому тесту (от 1 до 10).</span><br>";
-                        }, 1000);
-                    }
-                }, 1000);
-            }
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches[0];
+    if (t) handlePointerMove(t.clientX, t.clientY);
+  }, { passive: true });
 
-            jokeBtn.addEventListener('click', () => {
-                jokeBtn.innerHTML = "ШУТКА! НЕ ПЛАТИ НИКОМУ!";
-                jokeBtn.style.backgroundColor = "#0f0";
-                jokeBtn.style.color = "#000";
-                window.onbeforeunload = null; 
-                
-                setTimeout(() => {
-                    window.location.href = "https://yandex.ru/images/search?text=смешной%20кот";
-                }, 2000);
-            });
+  document.addEventListener('pointerdown', function () {
+    currentCatIdx = (currentCatIdx + 1) % cursorCats.length;
+    catCursor.textContent = cursorCats[currentCatIdx];
+  });
 
-            document.getElementById("start-btn").addEventListener('click', function() {
-                document.getElementById("start-screen").style.display = 'none';
-                canvas.style.display = 'block';
-                contentDiv.style.display = 'block';
-                
-                if (document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen().catch(()=>{});
-                }
-                if (document.documentElement.webkitRequestFullscreen) { 
-                    document.documentElement.webkitRequestFullscreen();
-                }
+  /* ===== Кнопка «уйти» удирает ===== */
+  var leaveDodged = false;
 
-                navigator.clipboard.writeText("Я попался на удочку мошенников!").catch(()=>{});
+  function placeLeaveBtnStart() {
+    // стартуем внизу модалки, под кнопкой "остаться"
+    var box = modalActions;
+    var maxLeft = Math.max(0, box.clientWidth - leaveBtn.offsetWidth);
+    leaveBtn.style.left = Math.floor(maxLeft / 2) + 'px';
+    leaveBtn.style.top = '80px';
+    leaveDodged = false;
+  }
 
-                typeWriter();
-            });
-        }
-    </script>
+  function dodgeLeaveBtn(px, py) {
+    var r = leaveBtn.getBoundingClientRect();
+    var btnCx = r.left + r.width / 2;
+    var btnCy = r.top + r.height / 2;
+    var dist = Math.hypot(px - btnCx, py - btnCy);
+    var trigger = Math.max(r.width, r.height) * 0.75 + 60;
+
+    if (dist > trigger) return;
+
+    var box = modalActions;
+    var boxRect = box.getBoundingClientRect();
+    var maxLeft = Math.max(0, box.clientWidth - leaveBtn.offsetWidth);
+    var maxTop  = Math.max(0, box.clientHeight - leaveBtn.offsetHeight);
+
+    // текущая позиция в координатах box
+    var curLeft = parseFloat(leaveBtn.style.left) || 0;
+    var curTop  = parseFloat(leaveBtn.style.top) || 0;
+
+    // убегаем в противоположную от курсора сторону, с рандомом
+    var newLeft = curLeft, newTop = curTop;
+    for (var tries = 0; tries < 12; tries++) {
+      var candLeft = Math.random() * maxLeft;
+      var candTop  = Math.random() * maxTop;
+      var candCx = boxRect.left + candLeft + leaveBtn.offsetWidth / 2;
+      var candCy = boxRect.top  + candTop  + leaveBtn.offsetHeight / 2;
+      var cd = Math.hypot(px - candCx, py - candCy);
+      if (cd > trigger * 1.4) {
+        newLeft = candLeft; newTop = candTop;
+        break;
+      }
+    }
+    leaveBtn.style.left = newLeft + 'px';
+    leaveBtn.style.top  = newTop + 'px';
+
+    if (!leaveDodged) {
+      leaveDodged = true;
+      leaveBtn.textContent = 'не так быстро…';
+    }
+  }
+
+  // на телефоне тап по убегающей = просто удирает, не срабатывает
+  leaveBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    var box = modalActions;
+    var maxLeft = Math.max(0, box.clientWidth - leaveBtn.offsetWidth);
+    var maxTop  = Math.max(0, box.clientHeight - leaveBtn.offsetHeight);
+    leaveBtn.style.left = (Math.random() * maxLeft) + 'px';
+    leaveBtn.style.top  = (Math.random() * maxTop) + 'px';
+    leaveBtn.textContent = 'ой, скользко!';
+  });
+
+  /* ===== Остаться ===== */
+  stayBtn.addEventListener('click', function () {
+    leaveModal.classList.remove('show');
+    textElement.textContent += '\n\n💚 Вы остались. Валентина Викторовна гордится вами.\n';
+  });
+
+  /* ===== Встроенный браузер ===== */
+  if (inApp) {
+    tgWarning.style.display = 'block';
+    startScreen.style.display = 'none';
+    catCursor.style.display = 'none';
+    return;
+  }
+
+  startScreen.style.display = 'flex';
+  catCursor.style.display = 'block';
+
+  var lines = [
+    'ВАС ВЗЛОМАЛИ!',
+    '',
+    'Вот так легко вас взломать.',
+    'Нужно всегда проверять ссылки перед заходом.',
+    'Даже если вы знаете человека — вдруг его уже взломали',
+    'и от его имени рассылают вирусы?',
+    '',
+    'Так легко можно лишиться аккаунтов, денег и личных данных.',
+    'А потом остаётся только плакать и всё восстанавливать.',
+    '',
+    'Это было предупреждение. Будьте осторожны.',
+    '',
+    'А теперь можете выйти и поддержать Валентину Викторовну.',
+    'У неё скоро операция — пожелаем ей здоровья и скорейшего восстановления!'
+  ];
+
+  var lineIndex = 0, charIndex = 0, typingTimer = null, countdownTimer = null;
+
+  function typeWriter() {
+    if (lineIndex >= lines.length) { startCountdown(); return; }
+    if (charIndex < lines[lineIndex].length) {
+      textElement.textContent += lines[lineIndex].charAt(charIndex);
+      charIndex++;
+      typingTimer = setTimeout(typeWriter, 30);
+    } else {
+      textElement.textContent += '\n';
+      lineIndex++;
+      charIndex = 0;
+      typingTimer = setTimeout(typeWriter, 300);
+    }
+  }
+
+  function startCountdown() {
+    var timeLeft = 10;
+    timerElement.style.display = 'block';
+    timerElement.textContent = timeLeft;
+
+    countdownTimer = setInterval(function () {
+      timeLeft--;
+      timerElement.textContent = timeLeft;
+      timerElement.classList.add('blink');
+      setTimeout(function () { timerElement.classList.remove('blink'); }, 200);
+
+      if (timeLeft <= 0) {
+        clearInterval(countdownTimer);
+        timerElement.style.display = 'none';
+
+        textElement.textContent += '\n\nВРЕМЯ ВЫШЛО. ФАЙЛЫ ЗАШИФРОВАНЫ.\n\n';
+        textElement.textContent += 'Чтобы разблокировать устройство, нажмите кнопку ниже:\n\n';
+        jokeBtn.style.display = 'block';
+
+        setTimeout(function () {
+          textElement.textContent += '\n\n--------------------------------------------------\n';
+          textElement.textContent += 'НЕ СПОЙЛЕРИТЕ ДРУГИМ!\n';
+          textElement.textContent += 'Не рассказывайте, что тут написано — пусть они сами проверят.\n';
+          textElement.textContent += 'А в чат напишите вашу оценку этому тесту (от 1 до 10).\n';
+        }, 1000);
+      }
+    }, 1000);
+  }
+
+  jokeBtn.addEventListener('click', function () {
+    jokeBtn.textContent = 'ШУТКА! НЕ ПЛАТИ НИКОМУ!';
+    jokeBtn.style.background = '#0f0';
+    jokeBtn.style.color = '#000';
+    window.onbeforeunload = null;
+    setTimeout(function () {
+      window.location.href = 'https://yandex.ru/images/search?text=смешной%20кот';
+    }, 2000);
+  });
+
+  startBtn.addEventListener('click', function () {
+    startScreen.style.display = 'none';
+    catsBg.style.display = 'block';
+    contentDiv.style.display = 'block';
+    spawnCats();
+
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    } else if (document.documentElement.webkitRequestFullscreen) {
+      document.documentElement.webkitRequestFullscreen();
+    }
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText('Я попался на удочку мошенников!').catch(function () {});
+    }
+
+    typeWriter();
+  });
+
+  /* ===== Модалка на выход ===== */
+  function showLeaveModal() {
+    leaveModal.classList.add('show');
+    setTimeout(placeLeaveBtnStart, 30);
+  }
+
+  history.pushState(null, '', location.href);
+  window.addEventListener('popstate', function () {
+    history.pushState(null, '', location.href);
+    showLeaveModal();
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  });
+
+  document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+})();
+</script>
 </body>
 </html>
