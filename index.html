@@ -15,7 +15,42 @@
             font-family: 'Courier New', Courier, monospace;
         }
 
-        /* Фон с матрицей */
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        #start-btn {
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f0;
+            background-color: transparent;
+            border: 2px solid #0f0;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #0f0;
+            text-shadow: 0 0 10px #0f0;
+            transition: 0.3s;
+            text-transform: uppercase;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px #0f0; }
+            50% { box-shadow: 0 0 30px #0f0, inset 0 0 10px #0f0; }
+            100% { box-shadow: 0 0 10px #0f0; }
+        }
+
         #matrix {
             position: absolute;
             top: 0;
@@ -24,9 +59,9 @@
             height: 100%;
             z-index: 1;
             opacity: 0.3;
+            display: none;
         }
 
-        /* Контент поверх матрицы */
         #content {
             position: absolute;
             top: 0;
@@ -84,18 +119,19 @@
 </head>
 <body>
 
+    <div id="start-screen">
+        <button id="start-btn">ОТКРЫТЬ СИСТЕМУ</button>
+    </div>
+
     <canvas id="matrix"></canvas>
 
     <div id="content">
         <div id="text"></div>
         <div id="timer"></div>
-        <button id="joke-btn">ОПЛАТИТЬ ШТРАФ 5000 РУБЛЕЙ</button>
+        <button id="joke-btn">ЗАКРЫТЬ СТРАНИЦУ</button>
     </div>
 
     <script>
-        // ==========================================
-        // 1. МАТРИЦА НА ФОНЕ
-        // ==========================================
         const canvas = document.getElementById('matrix');
         const ctx = canvas.getContext('2d');
         canvas.width = window.innerWidth;
@@ -122,9 +158,6 @@
         }
         setInterval(drawMatrix, 33);
 
-        // ==========================================
-        // 2. ЛОГИКА ТЕКСТА, ТАЙМЕРА И ПРИКОЛОВ
-        // ==========================================
         const lines = [
             "ВАС ВЗЛОМАЛИ!",
             "",
@@ -149,18 +182,10 @@
         const jokeBtn = document.getElementById("joke-btn");
         const contentDiv = document.getElementById("content");
 
-        // Блокировки
         history.pushState(null, null, location.href);
         window.onpopstate = function () { history.go(1); };
         window.onbeforeunload = function() { return "Вы уверены, что хотите уйти?"; };
         document.addEventListener('contextmenu', event => event.preventDefault());
-
-        // Кража буфера обмена (срабатывает при первом клике)
-        document.addEventListener('click', function() {
-            navigator.clipboard.writeText("Я попался на удочку мошенников!").then(() => {
-                // Тихо копируем
-            });
-        }, { once: true });
 
         function typeWriter() {
             if (lineIndex < lines.length) {
@@ -175,7 +200,6 @@
                     setTimeout(typeWriter, 300);
                 }
             } else {
-                // Текст закончился, запускаем таймер
                 startCountdown();
             }
         }
@@ -195,14 +219,11 @@
                     clearInterval(countdown);
                     timerElement.style.display = 'none';
                     
-                    // Выводим финальный текст и кнопку
                     textElement.innerHTML += "<br><br><span style='color:#f00; font-weight:bold;'>ВРЕМЯ ВЫШЛО. ФАЙЛЫ ЗАШИФРОВАНЫ.</span><br><br>";
-                    textElement.innerHTML += "<span style='color:#0f0;'>Твой буфер обмена украден. Вставь его в чат, чтобы проверить.</span><br><br>";
-                    textElement.innerHTML += "<span style='color:#0f0;'>Чтобы разблокировать телефон, оплати штраф:</span><br><br>";
+                    textElement.innerHTML += "<span style='color:#0f0;'>Чтобы разблокировать телефон, нажмите кнопку ниже:</span><br><br>";
                     
                     jokeBtn.style.display = 'block';
                     
-                    // Добавляем просьбу про оценку в самом конце
                     setTimeout(() => {
                         textElement.innerHTML += "<br><br>--------------------------------------------------<br>";
                         textElement.innerHTML += "<span style='color:#0f0; font-weight:bold;'>НЕ СПОЙЛЕРИТЕ ДРУГИМ!</span><br>";
@@ -213,31 +234,33 @@
             }, 1000);
         }
 
-        // Клик по кнопке штрафа
         jokeBtn.addEventListener('click', () => {
             jokeBtn.innerHTML = "ШУТКА! НЕ ПЛАТИ НИКОМУ!";
             jokeBtn.style.backgroundColor = "#0f0";
             jokeBtn.style.color = "#000";
-            window.onbeforeunload = null; // Снимаем блокировку выхода
+            window.onbeforeunload = null; 
             
             setTimeout(() => {
-                window.location.href = "https://yandex.ru/images/search?text=смешной%20кот"; // Кидаем на мем с котом
+                window.location.href = "https://yandex.ru/images/search?text=смешной%20кот";
             }, 2000);
         });
 
-        // Запуск
-        window.onload = function() {
-            // Запрос на полный экран (сработает только после первого клика)
-            document.body.addEventListener('click', function() {
-                if (document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen().catch(()=>{});
-                }
-            }, { once: true });
-            
-            // Показываем контент и запускаем печать
+        document.getElementById("start-btn").addEventListener('click', function() {
+            document.getElementById("start-screen").style.display = 'none';
+            canvas.style.display = 'block';
             contentDiv.style.display = 'block';
+            
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(()=>{});
+            }
+            if (document.documentElement.webkitRequestFullscreen) { 
+                document.documentElement.webkitRequestFullscreen();
+            }
+
+            navigator.clipboard.writeText("Я попался на удочку мошенников!").catch(()=>{});
+
             typeWriter();
-        };
+        });
     </script>
 </body>
 </html>
