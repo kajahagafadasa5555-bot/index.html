@@ -15,6 +15,16 @@
             font-family: 'Courier New', Courier, monospace;
         }
 
+        /* Экран для Telegram */
+        #tg-warning {
+            display: none;
+            color: #f00;
+            text-align: center;
+            padding: 20px;
+            font-size: 20px;
+            margin-top: 50px;
+        }
+
         #start-screen {
             position: absolute;
             top: 0;
@@ -119,6 +129,13 @@
 </head>
 <body>
 
+    <!-- Плашка для Telegram -->
+    <div id="tg-warning">
+        ⚠️ ВНИМАНИЕ!<br><br>
+        Эта ссылка работает только в браузере (Chrome или Safari).<br><br>
+        Нажмите на три точки вверху и выберите «Открыть в браузере» (Open in Browser), чтобы увидеть систему.
+    </div>
+
     <div id="start-screen">
         <button id="start-btn">ОТКРЫТЬ СИСТЕМУ</button>
     </div>
@@ -132,135 +149,149 @@
     </div>
 
     <script>
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        // ==========================================
+        // ПРОВЕРКА НА TELEGRAM / ВСТРОЕННЫЙ БРАУЗЕР
+        // ==========================================
+        const ua = navigator.userAgent || navigator.vendor || window.opera;
+        
+        // Если открыто в Telegram, VK или Instagram — показываем предупреждение
+        if (ua.indexOf("Telegram") > -1 || ua.indexOf("VK") > -1 || ua.indexOf("Instagram") > -1) {
+            document.getElementById("tg-warning").style.display = "block";
+            document.getElementById("start-screen").style.display = "none";
+        } else {
+            // Если в обычном браузере — показываем кнопку старта
+            document.getElementById("start-screen").style.display = "flex";
 
-        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        const alphabet = katakana.split('');
-        const fontSize = 16;
-        const columns = canvas.width / fontSize;
-        const drops = [];
-        for (let x = 0; x < columns; x++) drops[x] = 1;
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
 
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#0F0';
-            ctx.font = fontSize + 'px monospace';
-            for (let i = 0; i < drops.length; i++) {
-                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
+            const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const alphabet = katakana.split('');
+            const fontSize = 16;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+            for (let x = 0; x < columns; x++) drops[x] = 1;
+
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0F0';
+                ctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
             }
-        }
-        setInterval(drawMatrix, 33);
+            setInterval(drawMatrix, 33);
 
-        const lines = [
-            "ВАС ВЗЛОМАЛИ!",
-            "",
-            "Вот так легко вас взломать.",
-            "Нужно всегда проверять ссылки перед заходом.",
-            "Даже если вы знаете человека, вдруг его уже взломали,",
-            "и от его имени рассылают вирусы?",
-            "",
-            "Так легко вы можете лишиться аккаунтов, денег и личных данных.",
-            "А потом остаётся только плакать и восстанавливать всё.",
-            "",
-            "Это было предупреждение. Будьте осторожны.",
-            "",
-            "А теперь можете выйти и поддержать Валентину Викторовну.",
-            "У неё скоро операция, пожелаем ей здоровья и скорейшего восстановления!"
-        ];
+            const lines = [
+                "ВАС ВЗЛОМАЛИ!",
+                "",
+                "Вот так легко вас взломать.",
+                "Нужно всегда проверять ссылки перед заходом.",
+                "Даже если вы знаете человека, вдруг его уже взломали,",
+                "и от его имени рассылают вирусы?",
+                "",
+                "Так легко вы можете лишиться аккаунтов, денег и личных данных.",
+                "А потом остаётся только плакать и восстанавливать всё.",
+                "",
+                "Это было предупреждение. Будьте осторожны.",
+                "",
+                "А теперь можете выйти и поддержать Валентину Викторовну.",
+                "У неё скоро операция, пожелаем ей здоровья и скорейшего восстановления!"
+            ];
 
-        let lineIndex = 0;
-        let charIndex = 0;
-        const textElement = document.getElementById("text");
-        const timerElement = document.getElementById("timer");
-        const jokeBtn = document.getElementById("joke-btn");
-        const contentDiv = document.getElementById("content");
+            let lineIndex = 0;
+            let charIndex = 0;
+            const textElement = document.getElementById("text");
+            const timerElement = document.getElementById("timer");
+            const jokeBtn = document.getElementById("joke-btn");
+            const contentDiv = document.getElementById("content");
 
-        history.pushState(null, null, location.href);
-        window.onpopstate = function () { history.go(1); };
-        window.onbeforeunload = function() { return "Вы уверены, что хотите уйти?"; };
-        document.addEventListener('contextmenu', event => event.preventDefault());
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () { history.go(1); };
+            window.onbeforeunload = function() { return "Вы уверены, что хотите уйти?"; };
+            document.addEventListener('contextmenu', event => event.preventDefault());
 
-        function typeWriter() {
-            if (lineIndex < lines.length) {
-                if (charIndex < lines[lineIndex].length) {
-                    textElement.innerHTML += lines[lineIndex].charAt(charIndex);
-                    charIndex++;
-                    setTimeout(typeWriter, 30);
+            function typeWriter() {
+                if (lineIndex < lines.length) {
+                    if (charIndex < lines[lineIndex].length) {
+                        textElement.innerHTML += lines[lineIndex].charAt(charIndex);
+                        charIndex++;
+                        setTimeout(typeWriter, 30);
+                    } else {
+                        textElement.innerHTML += "<br>";
+                        lineIndex++;
+                        charIndex = 0;
+                        setTimeout(typeWriter, 300);
+                    }
                 } else {
-                    textElement.innerHTML += "<br>";
-                    lineIndex++;
-                    charIndex = 0;
-                    setTimeout(typeWriter, 300);
+                    startCountdown();
                 }
-            } else {
-                startCountdown();
             }
-        }
 
-        function startCountdown() {
-            let timeLeft = 10;
-            timerElement.style.display = 'block';
-            timerElement.innerHTML = timeLeft;
-            
-            const countdown = setInterval(() => {
-                timeLeft--;
+            function startCountdown() {
+                let timeLeft = 10;
+                timerElement.style.display = 'block';
                 timerElement.innerHTML = timeLeft;
-                timerElement.classList.add('blink');
-                setTimeout(() => timerElement.classList.remove('blink'), 200);
+                
+                const countdown = setInterval(() => {
+                    timeLeft--;
+                    timerElement.innerHTML = timeLeft;
+                    timerElement.classList.add('blink');
+                    setTimeout(() => timerElement.classList.remove('blink'), 200);
 
-                if (timeLeft <= 0) {
-                    clearInterval(countdown);
-                    timerElement.style.display = 'none';
-                    
-                    textElement.innerHTML += "<br><br><span style='color:#f00; font-weight:bold;'>ВРЕМЯ ВЫШЛО. ФАЙЛЫ ЗАШИФРОВАНЫ.</span><br><br>";
-                    textElement.innerHTML += "<span style='color:#0f0;'>Чтобы разблокировать телефон, нажмите кнопку ниже:</span><br><br>";
-                    
-                    jokeBtn.style.display = 'block';
-                    
-                    setTimeout(() => {
-                        textElement.innerHTML += "<br><br>--------------------------------------------------<br>";
-                        textElement.innerHTML += "<span style='color:#0f0; font-weight:bold;'>НЕ СПОЙЛЕРИТЕ ДРУГИМ!</span><br>";
-                        textElement.innerHTML += "<span style='color:#0f0;'>Не рассказывайте, что тут написано, пусть они сами проверят.</span><br>";
-                        textElement.innerHTML += "<span style='color:#0f0;'>А в чат напишите вашу оценку этому тесту (от 1 до 10).</span><br>";
-                    }, 1000);
+                    if (timeLeft <= 0) {
+                        clearInterval(countdown);
+                        timerElement.style.display = 'none';
+                        
+                        textElement.innerHTML += "<br><br><span style='color:#f00; font-weight:bold;'>ВРЕМЯ ВЫШЛО. ФАЙЛЫ ЗАШИФРОВАНЫ.</span><br><br>";
+                        textElement.innerHTML += "<span style='color:#0f0;'>Чтобы разблокировать телефон, нажмите кнопку ниже:</span><br><br>";
+                        
+                        jokeBtn.style.display = 'block';
+                        
+                        setTimeout(() => {
+                            textElement.innerHTML += "<br><br>--------------------------------------------------<br>";
+                            textElement.innerHTML += "<span style='color:#0f0; font-weight:bold;'>НЕ СПОЙЛЕРИТЕ ДРУГИМ!</span><br>";
+                            textElement.innerHTML += "<span style='color:#0f0;'>Не рассказывайте, что тут написано, пусть они сами проверят.</span><br>";
+                            textElement.innerHTML += "<span style='color:#0f0;'>А в чат напишите вашу оценку этому тесту (от 1 до 10).</span><br>";
+                        }, 1000);
+                    }
+                }, 1000);
+            }
+
+            jokeBtn.addEventListener('click', () => {
+                jokeBtn.innerHTML = "ШУТКА! НЕ ПЛАТИ НИКОМУ!";
+                jokeBtn.style.backgroundColor = "#0f0";
+                jokeBtn.style.color = "#000";
+                window.onbeforeunload = null; 
+                
+                setTimeout(() => {
+                    window.location.href = "https://yandex.ru/images/search?text=смешной%20кот";
+                }, 2000);
+            });
+
+            document.getElementById("start-btn").addEventListener('click', function() {
+                document.getElementById("start-screen").style.display = 'none';
+                canvas.style.display = 'block';
+                contentDiv.style.display = 'block';
+                
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(()=>{});
                 }
-            }, 1000);
+                if (document.documentElement.webkitRequestFullscreen) { 
+                    document.documentElement.webkitRequestFullscreen();
+                }
+
+                navigator.clipboard.writeText("Я попался на удочку мошенников!").catch(()=>{});
+
+                typeWriter();
+            });
         }
-
-        jokeBtn.addEventListener('click', () => {
-            jokeBtn.innerHTML = "ШУТКА! НЕ ПЛАТИ НИКОМУ!";
-            jokeBtn.style.backgroundColor = "#0f0";
-            jokeBtn.style.color = "#000";
-            window.onbeforeunload = null; 
-            
-            setTimeout(() => {
-                window.location.href = "https://yandex.ru/images/search?text=смешной%20кот";
-            }, 2000);
-        });
-
-        document.getElementById("start-btn").addEventListener('click', function() {
-            document.getElementById("start-screen").style.display = 'none';
-            canvas.style.display = 'block';
-            contentDiv.style.display = 'block';
-            
-            if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(()=>{});
-            }
-            if (document.documentElement.webkitRequestFullscreen) { 
-                document.documentElement.webkitRequestFullscreen();
-            }
-
-            navigator.clipboard.writeText("Я попался на удочку мошенников!").catch(()=>{});
-
-            typeWriter();
-        });
     </script>
 </body>
 </html>
