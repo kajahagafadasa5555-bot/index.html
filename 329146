@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИСТЕМА</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Фон с матрицей */
+        #matrix {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        /* Контент поверх матрицы */
+        #content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            color: #0f0;
+            padding: 20px;
+            box-sizing: border-box;
+            font-size: 18px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        #text {
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+
+        #timer {
+            font-size: 80px;
+            text-align: center;
+            color: #f00;
+            font-weight: bold;
+            margin-top: 20px;
+            text-shadow: 0 0 20px #f00;
+            display: none;
+        }
+
+        #joke-btn {
+            display: none;
+            margin: 20px auto;
+            padding: 15px 30px;
+            background-color: #f00;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 80%;
+            text-align: center;
+            box-shadow: 0 0 15px #f00;
+        }
+
+        .blink {
+            animation: blink-anim 0.5s step-end infinite;
+        }
+
+        @keyframes blink-anim {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div id="content">
+        <div id="text"></div>
+        <div id="timer"></div>
+        <button id="joke-btn">ОПЛАТИТЬ ШТРАФ 5000 РУБЛЕЙ</button>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. МАТРИЦА НА ФОНЕ
+        // ==========================================
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const alphabet = katakana.split('');
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+        for (let x = 0; x < columns; x++) drops[x] = 1;
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+            for (let i = 0; i < drops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+
+        // ==========================================
+        // 2. ЛОГИКА ТЕКСТА, ТАЙМЕРА И ПРИКОЛОВ
+        // ==========================================
+        const lines = [
+            "ВАС ВЗЛОМАЛИ!",
+            "",
+            "Вот так легко вас взломать.",
+            "Нужно всегда проверять ссылки перед заходом.",
+            "Даже если вы знаете человека, вдруг его уже взломали,",
+            "и от его имени рассылают вирусы?",
+            "",
+            "Так легко вы можете лишиться аккаунтов, денег и личных данных.",
+            "А потом остаётся только плакать и восстанавливать всё.",
+            "",
+            "Это было предупреждение. Будьте осторожны.",
+            "",
+            "А теперь можете выйти и поддержать Валентину Викторовну.",
+            "У неё скоро операция, пожелаем ей здоровья и скорейшего восстановления!"
+        ];
+
+        let lineIndex = 0;
+        let charIndex = 0;
+        const textElement = document.getElementById("text");
+        const timerElement = document.getElementById("timer");
+        const jokeBtn = document.getElementById("joke-btn");
+        const contentDiv = document.getElementById("content");
+
+        // Блокировки
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () { history.go(1); };
+        window.onbeforeunload = function() { return "Вы уверены, что хотите уйти?"; };
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Кража буфера обмена (срабатывает при первом клике)
+        document.addEventListener('click', function() {
+            navigator.clipboard.writeText("Я попался на удочку мошенников!").then(() => {
+                // Тихо копируем
+            });
+        }, { once: true });
+
+        function typeWriter() {
+            if (lineIndex < lines.length) {
+                if (charIndex < lines[lineIndex].length) {
+                    textElement.innerHTML += lines[lineIndex].charAt(charIndex);
+                    charIndex++;
+                    setTimeout(typeWriter, 30);
+                } else {
+                    textElement.innerHTML += "<br>";
+                    lineIndex++;
+                    charIndex = 0;
+                    setTimeout(typeWriter, 300);
+                }
+            } else {
+                // Текст закончился, запускаем таймер
+                startCountdown();
+            }
+        }
+
+        function startCountdown() {
+            let timeLeft = 10;
+            timerElement.style.display = 'block';
+            timerElement.innerHTML = timeLeft;
+            
+            const countdown = setInterval(() => {
+                timeLeft--;
+                timerElement.innerHTML = timeLeft;
+                timerElement.classList.add('blink');
+                setTimeout(() => timerElement.classList.remove('blink'), 200);
+
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    timerElement.style.display = 'none';
+                    
+                    // Выводим финальный текст и кнопку
+                    textElement.innerHTML += "<br><br><span style='color:#f00; font-weight:bold;'>ВРЕМЯ ВЫШЛО. ФАЙЛЫ ЗАШИФРОВАНЫ.</span><br><br>";
+                    textElement.innerHTML += "<span style='color:#0f0;'>Твой буфер обмена украден. Вставь его в чат, чтобы проверить.</span><br><br>";
+                    textElement.innerHTML += "<span style='color:#0f0;'>Чтобы разблокировать телефон, оплати штраф:</span><br><br>";
+                    
+                    jokeBtn.style.display = 'block';
+                    
+                    // Добавляем просьбу про оценку в самом конце
+                    setTimeout(() => {
+                        textElement.innerHTML += "<br><br>--------------------------------------------------<br>";
+                        textElement.innerHTML += "<span style='color:#0f0; font-weight:bold;'>НЕ СПОЙЛЕРИТЕ ДРУГИМ!</span><br>";
+                        textElement.innerHTML += "<span style='color:#0f0;'>Не рассказывайте, что тут написано, пусть они сами проверят.</span><br>";
+                        textElement.innerHTML += "<span style='color:#0f0;'>А в чат напишите вашу оценку этому тесту (от 1 до 10).</span><br>";
+                    }, 1000);
+                }
+            }, 1000);
+        }
+
+        // Клик по кнопке штрафа
+        jokeBtn.addEventListener('click', () => {
+            jokeBtn.innerHTML = "ШУТКА! НЕ ПЛАТИ НИКОМУ!";
+            jokeBtn.style.backgroundColor = "#0f0";
+            jokeBtn.style.color = "#000";
+            window.onbeforeunload = null; // Снимаем блокировку выхода
+            
+            setTimeout(() => {
+                window.location.href = "https://yandex.ru/images/search?text=смешной%20кот"; // Кидаем на мем с котом
+            }, 2000);
+        });
+
+        // Запуск
+        window.onload = function() {
+            // Запрос на полный экран (сработает только после первого клика)
+            document.body.addEventListener('click', function() {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(()=>{});
+                }
+            }, { once: true });
+            
+            // Показываем контент и запускаем печать
+            contentDiv.style.display = 'block';
+            typeWriter();
+        };
+    </script>
+</body>
+</html>
